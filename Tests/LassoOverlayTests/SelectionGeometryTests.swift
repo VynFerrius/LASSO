@@ -62,4 +62,16 @@ import CoreGraphics
         let h = SelectionGeometry.bottomAnchoredOrigin(maxSize: size, beside: high, in: visible)
         #expect(visible.contains(CGRect(origin: h, size: size)))
     }
+
+    @Test func bottomAnchoredPanelIsAlwaysOnTheRight() {
+        let visible = CGRect(x: 0, y: 0, width: 1440, height: 875)
+        let size = CGSize(width: 480, height: 600)
+        // Room on the left only: still goes right, pushed back inside the screen.
+        let sel = CGRect(x: 900, y: 100, width: 400, height: 200)
+        let o = SelectionGeometry.bottomAnchoredOrigin(maxSize: size, beside: sel, in: visible)
+        #expect(o.x == visible.maxX - size.width)
+        #expect(visible.contains(CGRect(origin: o, size: size)))
+        let small = CGRect(x: 200, y: 100, width: 100, height: 100)
+        #expect(SelectionGeometry.bottomAnchoredOrigin(maxSize: size, beside: small, in: visible).x == small.maxX + 12)
+    }
 }

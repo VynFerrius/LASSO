@@ -15,10 +15,10 @@
 
 1. Pulsas **⇧⌘Espacio** (configurable) estés donde estés.
 2. La pantalla se oscurece y arrastras para seleccionar una región, como con ⇧⌘4. **Esc** cancela.
-3. LASSO captura **solo esa región** con ScreenCaptureKit; la selección se queda marcada en pantalla y al lado aparece un panel de cristal (blur) con:
+3. LASSO captura **solo esa región** con ScreenCaptureKit; la selección se queda marcada en pantalla y a su derecha aparece un panel negro translúcido con desenfoque (blur) con:
    - abajo, la caja para preguntar con la miniatura y el selector de modelo (Claude u OpenAI GPT con visión): **↩** envía;
    - encima, la conversación: las respuestas llegan en streaming con Markdown y el panel crece hacia arriba;
-   - **Nueva captura**, **Historial** (vuelve a cualquier captura anterior y sigue la conversación) y **Continuar en Claude / ChatGPT** (abre la app con la conversación escrita y la captura en el portapapeles para pegarla con ⌘V).
+   - **Nueva captura**, **Historial** (se abre dentro del mismo panel, con un botón para volver al chat; desde ahí retomas cualquier captura anterior) y **Continuar en Claude / ChatGPT** (abre la app con la conversación escrita y la captura en el portapapeles para pegarla con ⌘V).
 
    No existe una API para escribir directamente en el historial de Claude o ChatGPT: al enviar el mensaje que LASSO deja preparado, la conversación queda guardada allí.
 
@@ -27,6 +27,8 @@ El modelo recibe **únicamente** la imagen recortada, tus mensajes y el system p
 
 <p align="center">
   <img src="docs/screenshot-chat.png" width="360" alt="Ventana de chat">
+  &nbsp;
+  <img src="docs/screenshot-history.png" width="360" alt="Historial">
   &nbsp;
   <img src="docs/screenshot-settings.png" width="380" alt="Ajustes">
 </p>

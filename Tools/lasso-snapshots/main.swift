@@ -35,6 +35,7 @@ MainActor.assumeIsolated {
         let png = ImageEncoding.png(from: cg) ?? Data()
         try snapshot(Snapshots.chat(image: image, png: png), name: "screenshot-chat.png")
         try snapshot(Snapshots.settings(), name: "screenshot-settings.png")
+        try snapshot(Snapshots.history(png: png), name: "screenshot-history.png")
         try snapshot(Snapshots.permission(), name: "screenshot-permission.png")
     } catch {
         print("error: \(error)")

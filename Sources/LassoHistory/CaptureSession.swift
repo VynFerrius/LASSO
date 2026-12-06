@@ -30,7 +30,7 @@ public struct CaptureSession: Identifiable, Codable, Equatable, Sendable {
             .map { $0.trimmingCharacters(in: .whitespaces) }
             .first { !$0.isEmpty && !$0.hasPrefix("```") } ?? ""
         return line
-            .replacingOccurrences(of: #"^(#+|[-*+>]|\d+[.)])\s*"#, with: "", options: .regularExpression)
+            .replacingOccurrences(of: #"^(#+|[-*+>]|\d+[.)])\s+"#, with: "", options: .regularExpression)
             .replacingOccurrences(of: "**", with: "")
             .replacingOccurrences(of: "`", with: "")
     }

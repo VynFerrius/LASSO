@@ -1,34 +1,38 @@
 import AppKit
+import Foundation
 import LassoHistory
-import LassoLLM
 import SwiftUI
 
-/// Glass window listing past captures; picking one reopens its chat.
-@MainActor
-public final class HistoryPanel: GlassPanel {
-    public static let size = CGSize(width: 440, height: 520)
-
-    public init(history: HistoryStore, center: CGPoint, onOpen: @escaping (CaptureSession) -> Void) {
-        var close: () -> Void = {}
-        let view = HistoryView(history: history, onOpen: { session in
-            close()
-            onOpen(session)
-        }, onClose: { close() })
-        let origin = CGPoint(x: center.x - Self.size.width / 2, y: center.y - Self.size.height / 2)
-        super.init(contentRect: CGRect(origin: origin, size: Self.size), rootView: view)
-        close = { [weak self] in self?.close() }
-    }
-}
-
+/// History list shown inside the chat panel; picking a capture reopens its
+/// conversation there.
 struct HistoryView: View {
     @ObservedObject var history: HistoryStore
+    var currentID: UUID?
     var onOpen: (CaptureSession) -> Void
+    /// Back to the chat; `nil` when there is no chat to go back to.
+    var onBack: (() -> Void)?
     var onClose: () -> Void
     @State private var confirmClear = false
 
     var body: some View {
         VStack(spacing: 0) {
-            HStack {
+            HStack(spacing: 8) {
+                if let onBack {
+                    Button(action: onBack) {
+                        HStack(spacing: 4) {
+                            Image(systemName: "chevron.left").font(.system(size: 12, weight: .semibold))
+                            Text("Chat").font(.system(size: 13, weight: .medium))
+                        }
+                        .foregroundStyle(.white.opacity(0.8))
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(.white.opacity(0.08)))
+                        .contentShape(Capsule())
+                    }
+                    .buttonStyle(.plain)
+                    .keyboardShortcut("[", modifiers: .command)
+                    .help("Volver al chat (⌘[)")
+                }
                 Text("Historial").font(.system(size: 15, weight: .semibold))
                 Spacer()
                 if !history.sessions.isEmpty {
@@ -44,8 +48,8 @@ struct HistoryView: View {
                 .buttonStyle(.plain)
                 .help("Cerrar (Esc)")
             }
-            .padding(.horizontal, 18)
-            .padding(.vertical, 14)
+            .padding(.horizontal, 14)
+            .padding(.vertical, 12)
 
             Rectangle().fill(.white.opacity(0.08)).frame(height: 1)
 
@@ -63,15 +67,16 @@ struct HistoryView: View {
                 ScrollView {
                     LazyVStack(spacing: 2) {
                         ForEach(history.sessions) { session in
-                            HistoryRow(session: session, history: history) { onOpen(session) }
+                            HistoryRow(session: session, history: history, isCurrent: session.id == currentID) {
+                                if session.id == currentID, let onBack { onBack() } else { onOpen(session) }
+                            }
                         }
                     }
                     .padding(8)
                 }
+                .frame(maxHeight: .infinity)
             }
         }
-        .frame(width: HistoryPanel.size.width, height: HistoryPanel.size.height)
-        .glassEdge()
         .confirmationDialog("¿Borrar todo el historial?", isPresented: $confirmClear) {
             Button("Borrar todo", role: .destructive) { history.deleteAll() }
         } message: {
@@ -83,6 +88,7 @@ struct HistoryView: View {
 private struct HistoryRow: View {
     let session: CaptureSession
     @ObservedObject var history: HistoryStore
+    var isCurrent = false
     var onOpen: () -> Void
     @State private var hovering = false
     @State private var thumbnail: NSImage?
@@ -127,7 +133,7 @@ private struct HistoryRow: View {
         }
         .padding(.horizontal, 10)
         .padding(.vertical, 8)
-        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(hovering ? 0.08 : 0)))
+        .background(RoundedRectangle(cornerRadius: 12, style: .continuous).fill(.white.opacity(hovering ? 0.08 : isCurrent ? 0.05 : 0)))
         .contentShape(Rectangle())
         .onHover { hovering = $0 }
         .onTapGesture(perform: onOpen)

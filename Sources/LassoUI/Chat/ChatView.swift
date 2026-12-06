@@ -8,8 +8,7 @@ struct ChatView: View {
     @ObservedObject var model: ChatViewModel
     @ObservedObject var settings: SettingsStore
     var actions: ChatActions
-    var onClose: () -> Void
-    var onHeightChange: (CGFloat) -> Void = { _ in }
+    var onShowHistory: () -> Void
 
     @FocusState private var inputFocused: Bool
     @State private var conversationHeight: CGFloat = 0
@@ -27,13 +26,6 @@ struct ChatView: View {
             inputBar
             actionRow
         }
-        .frame(width: ChatPanel.width)
-        .glassEdge()
-        .fixedSize(horizontal: false, vertical: true)
-        .background(GeometryReader { proxy in
-            Color.clear.preference(key: PanelHeightKey.self, value: proxy.size.height)
-        })
-        .onPreferenceChange(PanelHeightKey.self) { onHeightChange($0) }
         .onAppear { inputFocused = true }
         .animation(.spring(duration: 0.25), value: expanded)
     }
@@ -183,10 +175,8 @@ struct ChatView: View {
     }
 
     private var chipLabel: Text {
-        let name = Text(model.model.displayName.replacingOccurrences(of: "Claude ", with: ""))
+        Text(model.model.displayName.replacingOccurrences(of: "Claude ", with: ""))
             .font(.system(size: 12, weight: .medium))
-        guard settings.environment.isDemo else { return name }
-        return Text("DEMO  ").font(.system(size: 9, weight: .bold)).foregroundColor(.orange) + name
     }
 
     @ViewBuilder
@@ -219,7 +209,7 @@ struct ChatView: View {
     private var actionRow: some View {
         HStack(spacing: 4) {
             ActionButton(symbol: "viewfinder", title: "Nueva captura", action: actions.newCapture)
-            ActionButton(symbol: "clock.arrow.circlepath", title: "Historial", action: actions.showHistory)
+            ActionButton(symbol: "clock.arrow.circlepath", title: "Historial", action: onShowHistory)
             Spacer(minLength: 8)
             if let notice = model.notice {
                 Text(notice)
@@ -286,11 +276,6 @@ private struct ThinkingDots: View {
         .padding(.vertical, 4)
         .onAppear { phase = true }
     }
-}
-
-private struct PanelHeightKey: PreferenceKey {
-    static let defaultValue: CGFloat = 0
-    static func reduce(value: inout CGFloat, nextValue: () -> CGFloat) { value = max(value, nextValue()) }
 }
 
 private struct ConversationHeightKey: PreferenceKey {

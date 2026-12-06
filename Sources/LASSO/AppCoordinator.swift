@@ -20,7 +20,6 @@ final class AppCoordinator: ObservableObject {
     private let overlay = SelectionOverlay()
     private let capturer: ScreenCapturer
     private var panel: ChatPanel?
-    private var historyPanel: HistoryPanel?
     private var settingsWindow: NSWindow?
     private var permissionWindow: NSWindow?
     private var cancellables: Set<AnyCancellable> = []
@@ -58,8 +57,6 @@ final class AppCoordinator: ObservableObject {
         panel = nil
         open?.close()
         overlay.dismiss()
-        historyPanel?.close()
-        historyPanel = nil
     }
 
     private func registerHotkey(_ combo: KeyCombo) {
@@ -133,13 +130,14 @@ final class AppCoordinator: ObservableObject {
         return model
     }
 
-    private func present(_ model: ChatViewModel, at bottomLeft: CGPoint) {
+    private func present(_ model: ChatViewModel?, at bottomLeft: CGPoint, showingHistory: Bool = false) {
         let actions = ChatActions(
             openSettings: { [weak self] in self?.showSettings() },
             newCapture: { [weak self] in self?.beginCapture() },
-            showHistory: { [weak self] in self?.showHistory() }
+            openSession: { [weak self] session in self?.reopen(session) }
         )
-        let panel = ChatPanel(model: model, settings: settings, bottomLeft: bottomLeft, actions: actions)
+        let panel = ChatPanel(model: model, settings: settings, history: history, bottomLeft: bottomLeft,
+                              actions: actions, showingHistory: showingHistory)
         panel.onClosed = { [weak self] closed in
             guard let self, self.panel === closed else { return }
             self.panel = nil
@@ -151,26 +149,33 @@ final class AppCoordinator: ObservableObject {
 
     // MARK: History
 
+    /// Shows the history inside the open panel, or opens a panel on it.
     func showHistory() {
-        historyPanel?.close()
-        let screen = panel?.screen ?? NSScreen.main
-        let visible = screen?.visibleFrame ?? .zero
-        let history = HistoryPanel(history: history, center: CGPoint(x: visible.midX, y: visible.midY)) { [weak self] session in
-            self?.reopen(session)
+        if let panel {
+            panel.showHistory()
+            panel.makeKeyAndOrderFront(nil)
+            return
         }
-        historyPanel = history
-        history.present()
+        present(nil, at: centeredOrigin(), showingHistory: true)
     }
 
-    /// Reopens a past capture's conversation (no selection on screen).
+    /// Reopens a past capture's conversation in the same panel.
     func reopen(_ session: CaptureSession) {
         guard let png = history.imagePNG(for: session.id), let image = NSImage(data: png) else { return }
-        endSession()
         let model = makeChatModel(image: image, png: png, session: session)
+        // The selection on screen belongs to another capture now.
+        overlay.dismiss()
+        if let panel {
+            panel.show(model)
+        } else {
+            present(model, at: centeredOrigin())
+        }
+    }
+
+    private func centeredOrigin() -> CGPoint {
         let visible = (NSScreen.main ?? NSScreen.screens[0]).visibleFrame
-        let origin = CGPoint(x: visible.midX - ChatPanel.width / 2,
-                             y: max(visible.minY, visible.midY - ChatPanel.maxHeight / 2))
-        present(model, at: origin)
+        return CGPoint(x: visible.midX - ChatPanel.width / 2,
+                       y: max(visible.minY, visible.midY - ChatPanel.maxHeight / 2))
     }
 
     static func makeClient(for option: ModelOption, environment: AppEnvironment, settings: SettingsStore) throws -> LLMClient {

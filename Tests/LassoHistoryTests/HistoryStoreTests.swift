@@ -69,4 +69,11 @@ import LassoLLM
         reloaded.delete(a.id)
         #expect(FileHistoryBackend(directory: dir).loadAll().isEmpty)
     }
+
+    @Test func previewKeepsBoldAtLineStart() {
+        let s = CaptureSession(modelID: "m", messages: [ChatMessage(role: .assistant, text: "**T4** fue el mejor.\n- otro")])
+        #expect(s.preview == "T4 fue el mejor.")
+        let list = CaptureSession(modelID: "m", messages: [ChatMessage(role: .assistant, text: "- uno")])
+        #expect(list.preview == "uno")
+    }
 }

@@ -1,11 +1,15 @@
 import AppKit
 import SwiftUI
 
-/// Borderless floating panel with a neutral, highly translucent blur
-/// (graphite, no colour cast) and continuous rounded corners.
+/// Borderless floating panel: a light blur under a very transparent black
+/// tint (no colour cast from the wallpaper), continuous rounded corners.
 @MainActor
 public class GlassPanel: NSPanel {
     public static let cornerRadius: CGFloat = 22
+    /// Opacity of the blur material (1 = system blur, lower = lighter).
+    static let blurStrength: CGFloat = 0.75
+    /// Opacity of the black tint drawn over the blur.
+    static let tintOpacity: Double = 0.45
     /// Above the selection overlay, which sits at `.screenSaver`.
     public static let aboveOverlay = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1)
 
@@ -28,17 +32,23 @@ public class GlassPanel: NSPanel {
         glass.state = .active
         glass.appearance = NSAppearance(named: .vibrantDark)
         glass.maskImage = Self.roundedMask(radius: Self.cornerRadius)
+        // Fading the material lets some of the sharp background through:
+        // a softer blur than the system default.
+        glass.alphaValue = Self.blurStrength
 
         let host = NSHostingView(rootView: rootView.environment(\.colorScheme, .dark))
-        host.translatesAutoresizingMaskIntoConstraints = false
-        glass.addSubview(host)
-        NSLayoutConstraint.activate([
-            host.leadingAnchor.constraint(equalTo: glass.leadingAnchor),
-            host.trailingAnchor.constraint(equalTo: glass.trailingAnchor),
-            host.topAnchor.constraint(equalTo: glass.topAnchor),
-            host.bottomAnchor.constraint(equalTo: glass.bottomAnchor),
-        ])
-        contentView = glass
+        let container = NSView()
+        for view in [glass, host] as [NSView] {
+            view.translatesAutoresizingMaskIntoConstraints = false
+            container.addSubview(view)
+            NSLayoutConstraint.activate([
+                view.leadingAnchor.constraint(equalTo: container.leadingAnchor),
+                view.trailingAnchor.constraint(equalTo: container.trailingAnchor),
+                view.topAnchor.constraint(equalTo: container.topAnchor),
+                view.bottomAnchor.constraint(equalTo: container.bottomAnchor),
+            ])
+        }
+        contentView = container
     }
 
     override public var canBecomeKey: Bool { true }
@@ -75,7 +85,12 @@ public class GlassPanel: NSPanel {
 /// Hairline edge + faint top sheen that makes the blur read as glass.
 struct GlassEdge: ViewModifier {
     func body(content: Content) -> some View {
-        content.overlay(
+        content
+            .background(
+                RoundedRectangle(cornerRadius: GlassPanel.cornerRadius, style: .continuous)
+                    .fill(Color.black.opacity(GlassPanel.tintOpacity))
+            )
+            .overlay(
             RoundedRectangle(cornerRadius: GlassPanel.cornerRadius, style: .continuous)
                 .strokeBorder(
                     LinearGradient(colors: [.white.opacity(0.28), .white.opacity(0.08)], startPoint: .top, endPoint: .bottom),
