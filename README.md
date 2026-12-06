@@ -1,0 +1,147 @@
+<p align="center">
+  <img src="docs/logo.png" width="128" alt="LASSO">
+</p>
+
+<h1 align="center">LASSO</h1>
+
+<p align="center">
+  Selecciona una región de la pantalla y pregúntale a Claude o a GPT sobre ella.<br>
+  App nativa de macOS para la barra de menú · Swift + SwiftUI · sin dependencias externas.
+</p>
+
+---
+
+## Qué hace
+
+1. Pulsas **⇧⌘Espacio** (configurable) estés donde estés.
+2. La pantalla se oscurece y arrastras para seleccionar una región, como con ⇧⌘4. **Esc** cancela.
+3. LASSO captura **solo esa región** con ScreenCaptureKit y abre una ventana flotante junto a ella con:
+   - una miniatura de la captura;
+   - el selector de modelo (Anthropic Claude u OpenAI GPT con visión);
+   - una caja para preguntar: **↩** envía y la respuesta llega en streaming con Markdown;
+   - la conversación, que puedes seguir sobre la misma captura.
+
+El modelo recibe **únicamente** la imagen recortada, tus mensajes y el system prompt
+*«Responde únicamente sobre el contenido de la imagen.»*, seguido de la instrucción de idioma.
+
+<p align="center">
+  <img src="docs/screenshot-chat.png" width="360" alt="Ventana de chat">
+  &nbsp;
+  <img src="docs/screenshot-settings.png" width="380" alt="Ajustes">
+</p>
+
+## Privacidad
+
+- **Captura:** solo la región que seleccionas, en el momento en que la seleccionas. Las ventanas de LASSO quedan excluidas de la imagen.
+- **Disco:** no se graba vídeo ni se guardan capturas.
+- **API keys:** se guardan en el **Llavero de macOS** y solo se envían al proveedor correspondiente.
+- **OpenAI:** las peticiones se hacen con `store: false`.
+- **Primer uso:** antes de que macOS pida el permiso de **Grabación de pantalla**, LASSO explica para qué lo necesita.
+
+<p align="center"><img src="docs/screenshot-permission.png" width="420" alt="Permiso de pantalla"></p>
+
+## Requisitos
+
+- macOS 14 Sonoma o posterior.
+- Las Command Line Tools de Xcode (`xcode-select --install`) o Xcode completo.
+- Una API key de [Anthropic](https://console.anthropic.com/settings/keys), de [OpenAI](https://platform.openai.com/api-keys) o de los dos.
+
+## Compilar
+
+```bash
+scripts/build-app.sh            # → build/LASSO.app (release, firma ad-hoc)
+scripts/test.sh                 # tests (Swift Testing)
+```
+
+Los scripts usan `swiftc` directamente, así que funcionan solo con las Command Line Tools, sin SwiftPM ni Xcode.
+Con un toolchain completo también puedes usar `swift build`, `swift test` o abrir `Package.swift` en Xcode.
+
+Para usar la app, mueve `build/LASSO.app` a `/Applications` (opcional) y ábrela. Aparecerá el lazo en la barra de menú.
+Abre **Ajustes…** y pega tu API key.
+
+## Probar sin tocar nada: modo demo
+
+```bash
+scripts/run-demo.sh
+```
+
+Lanza **LASSO Demo**, una copia aislada de la app:
+
+| | LASSO | LASSO Demo |
+|---|---|---|
+| Bundle id | `io.github.lasso.LASSO` | `io.github.lasso.LASSO.demo` |
+| API keys | Llavero | solo en memoria |
+| Preferencias | `UserDefaults` | solo en memoria |
+| Modelo | Claude / GPT reales | simulado: respuestas en streaming, sin red ni coste |
+| Captura | ScreenCaptureKit (pide permiso) | imagen sintética, sin permiso |
+
+El atajo, la selección, la ventana flotante, el Markdown y las conversaciones de seguimiento funcionan igual que en la app real.
+Para cerrarla, usa *Salir de LASSO Demo* en su menú. No instala nada.
+
+## Firmar para uso personal
+
+`build-app.sh` firma **ad-hoc** por defecto (`codesign --sign -`), lo que basta para ejecutarla en tu Mac.
+El inconveniente es que macOS asocia el permiso de Grabación de pantalla y el acceso al Llavero a la firma.
+Con firma ad-hoc, cada recompilación cambia la firma y macOS vuelve a pedir el permiso.
+
+Para que el permiso se mantenga entre compilaciones, firma con un certificado propio y estable:
+
+1. Abre **Acceso a Llaveros** y ve a **Asistente de certificados › Crear un certificado…**
+2. Nombre: `LASSO Dev`. Tipo de identidad: *Raíz autofirmada*. Tipo de certificado: **Firma de código**.
+3. Compila con ese certificado:
+
+```bash
+LASSO_SIGN_IDENTITY="LASSO Dev" scripts/build-app.sh
+```
+
+Si tienes una cuenta de desarrollador de Apple, puedes usar tu identidad *Apple Development* de la misma forma.
+Como la app se compila en tu Mac, no lleva atributo de cuarentena y Gatekeeper no la bloquea. Para distribuirla a otras personas habría que notarizarla.
+
+## Modelos
+
+La lista está en [`Sources/LassoLLM/Models.swift`](Sources/LassoLLM/Models.swift). Se comprobó con la documentación oficial
+([Anthropic](https://platform.claude.com/docs/en/about-claude/models/overview), [OpenAI](https://developers.openai.com/api/docs/models)) en diciembre de 2026:
+
+| Anthropic (Messages API) | OpenAI (Responses API) |
+|---|---|
+| `claude-opus-5-5` *(por defecto)* | `gpt-6.2-astra` |
+| `claude-sonnet-5-5` | `gpt-6.2-sol` |
+| `claude-haiku-5-5` | `gpt-6.1-terra` |
+| `claude-fable-5-2` | `gpt-6-luna` |
+
+Cuando salgan modelos nuevos, añádelos en ese archivo.
+
+## Arquitectura
+
+```
+Sources/
+├─ LassoHotkey/    Atajo global (Carbon RegisterEventHotKey, sin permiso de Accesibilidad) y modelo KeyCombo
+├─ LassoSettings/  SettingsStore, Keychain y almacenes en memoria, idiomas, proveedores
+├─ LassoCapture/   ScreenCaptureKit (solo la región), permiso, captura demo, codificación PNG
+├─ LassoOverlay/   Overlay multipantalla para seleccionar y geometría (probada con tests)
+├─ LassoLLM/       Protocolo LLMClient, parser SSE, clientes de Anthropic, OpenAI y Mock, catálogo de modelos
+├─ LassoUI/        Panel de chat, render de Markdown, Ajustes, grabador de atajos, aviso de permiso, logo
+└─ LASSO/          Punto de entrada (MenuBarExtra) y AppCoordinator (atajo → selección → captura → chat)
+Tools/
+├─ lasso-icon/       Genera el .icns y el logo desde código (LogoArtwork)
+└─ lasso-snapshots/  Renderiza las capturas del README fuera de pantalla
+```
+
+Los clientes de modelos usan `URLSession` con streaming SSE y un transporte inyectable,
+así que los tests reproducen respuestas grabadas sin tocar la red.
+
+Para regenerar el icono:
+
+```bash
+scripts/build.sh && build/debug/bin/lasso-icon build/icon && iconutil -c icns build/icon/AppIcon.iconset -o Resources/AppIcon.icns
+```
+
+## Solución de problemas
+
+- **«Ese atajo ya lo usa otra app»:** elige otro en Ajustes. En el menú aparece un aviso mientras el atajo no esté activo.
+- **No aparece el aviso de permiso:** activa LASSO en *Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla* y vuelve a abrir la app.
+- **`redefinition of module 'SwiftBridging'` al compilar:** algunas instalaciones de Command Line Tools traen un modulemap duplicado. `scripts/build.sh` lo detecta y lo evita con un overlay virtual dentro de `build/`, sin modificar el sistema.
+
+## Licencia
+
+[MIT](LICENSE)

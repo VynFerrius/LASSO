@@ -1,0 +1,12 @@
+.DS_Store
+/.build/
+/build/
+/.swiftpm/
+*.xcodeproj/
+xcuserdata/
+DerivedData/
+
+# Local tooling
+/.claude/
+CLAUDE.md
+*.prompt.md
