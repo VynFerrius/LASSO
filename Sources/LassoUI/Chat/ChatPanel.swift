@@ -24,6 +24,8 @@ public struct ChatActions {
 final class ChatPanelState: ObservableObject {
     @Published var model: ChatViewModel?
     @Published var showingHistory: Bool
+    /// Last height of the chat, so the history opens at the same size.
+    var chatHeight: CGFloat = 0
 
     init(model: ChatViewModel?, showingHistory: Bool) {
         self.model = model
@@ -38,6 +40,7 @@ public final class ChatPanel: GlassPanel, NSWindowDelegate {
     public static let width: CGFloat = 480
     public static let maxHeight: CGFloat = 600
     static let historyHeight: CGFloat = 460
+    static let minHistoryHeight: CGFloat = 200
 
     let state: ChatPanelState
     public var onClosed: ((ChatPanel) -> Void)?
@@ -101,6 +104,13 @@ struct ChatPanelRoot: View {
     var onClose: () -> Void
     var onHeightChange: (CGFloat) -> Void
 
+    /// Same size as the chat it replaces (with room for a couple of rows
+    /// when the chat is still just the input bar); a default size when
+    /// opened from the menu with no chat.
+    private var historyHeight: CGFloat {
+        state.chatHeight > 0 ? max(state.chatHeight, ChatPanel.minHistoryHeight) : ChatPanel.historyHeight
+    }
+
     var body: some View {
         Group {
             if state.showingHistory || state.model == nil {
@@ -111,7 +121,7 @@ struct ChatPanelRoot: View {
                     onBack: state.model == nil ? nil : { state.showingHistory = false },
                     onClose: onClose
                 )
-                .frame(height: ChatPanel.historyHeight)
+                .frame(height: historyHeight)
                 .transition(.opacity)
             } else if let model = state.model {
                 ChatView(model: model, settings: settings, actions: actions,
@@ -126,7 +136,10 @@ struct ChatPanelRoot: View {
         .background(GeometryReader { proxy in
             Color.clear.preference(key: PanelHeightKey.self, value: proxy.size.height)
         })
-        .onPreferenceChange(PanelHeightKey.self) { onHeightChange($0) }
+        .onPreferenceChange(PanelHeightKey.self) { height in
+            if !state.showingHistory, state.model != nil { state.chatHeight = height }
+            onHeightChange(height)
+        }
         .animation(.easeInOut(duration: 0.18), value: state.showingHistory)
     }
 }

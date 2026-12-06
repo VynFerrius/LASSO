@@ -1,15 +1,16 @@
 import AppKit
 import SwiftUI
 
-/// Borderless floating panel: a light blur under a very transparent black
-/// tint (no colour cast from the wallpaper), continuous rounded corners.
+/// Borderless floating panel: the system blur of whatever is behind it,
+/// under a very transparent black tint (no colour cast from the
+/// wallpaper), with continuous rounded corners.
 @MainActor
 public class GlassPanel: NSPanel {
     public static let cornerRadius: CGFloat = 22
-    /// Opacity of the blur material (1 = system blur, lower = lighter).
-    static let blurStrength: CGFloat = 0.75
-    /// Opacity of the black tint drawn over the blur.
-    static let tintOpacity: Double = 0.45
+    /// Opacity of the black tint drawn over the blur. The blur itself must
+    /// stay at full opacity: an NSVisualEffectView with a lowered alpha
+    /// stops blurring what is behind the window.
+    static let tintOpacity: Double = 0.30
     /// Above the selection overlay, which sits at `.screenSaver`.
     public static let aboveOverlay = NSWindow.Level(rawValue: NSWindow.Level.screenSaver.rawValue + 1)
 
@@ -32,9 +33,6 @@ public class GlassPanel: NSPanel {
         glass.state = .active
         glass.appearance = NSAppearance(named: .vibrantDark)
         glass.maskImage = Self.roundedMask(radius: Self.cornerRadius)
-        // Fading the material lets some of the sharp background through:
-        // a softer blur than the system default.
-        glass.alphaValue = Self.blurStrength
 
         let host = NSHostingView(rootView: rootView.environment(\.colorScheme, .dark))
         let container = NSView()

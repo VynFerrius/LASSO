@@ -207,7 +207,7 @@ struct ChatView: View {
     // MARK: Action row
 
     private var actionRow: some View {
-        HStack(spacing: 4) {
+        HStack(spacing: 14) {
             ActionButton(symbol: "viewfinder", title: "Nueva captura", action: actions.newCapture)
             ActionButton(symbol: "clock.arrow.circlepath", title: "Historial", action: onShowHistory)
             Spacer(minLength: 8)
@@ -229,8 +229,9 @@ struct ChatView: View {
                 .help("Abre la conversación en la app con la captura en el portapapeles")
             }
         }
-        .padding(.horizontal, 10)
-        .padding(.bottom, 8)
+        .padding(.horizontal, 12)
+        .padding(.top, 2)
+        .padding(.bottom, 10)
         .animation(.easeInOut(duration: 0.2), value: model.notice)
     }
 }
