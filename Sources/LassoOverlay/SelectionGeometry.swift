@@ -31,6 +31,16 @@ public enum SelectionGeometry {
         )
     }
 
+    /// Bottom-left corner for a panel that keeps its bottom edge fixed and
+    /// grows upwards to at most `maxSize`: beside the selection, bottom
+    /// aligned with it, never leaving `visible` even when fully grown.
+    public static func bottomAnchoredOrigin(maxSize: CGSize, beside selection: CGRect, in visible: CGRect, gap: CGFloat = 12) -> CGPoint {
+        let origin = panelOrigin(for: maxSize, beside: selection, in: visible, gap: gap)
+        let isBeside = origin.x >= selection.maxX || origin.x + maxSize.width <= selection.minX
+        let bottom = isBeside ? selection.minY : origin.y
+        return CGPoint(x: origin.x, y: min(max(bottom, visible.minY), visible.maxY - maxSize.height))
+    }
+
     /// Where to put a panel of `size` next to the selection: to the right if
     /// it fits, else to the left, else below/above, always inside `visible`.
     public static func panelOrigin(for size: CGSize, beside selection: CGRect, in visible: CGRect, gap: CGFloat = 12) -> CGPoint {

@@ -17,7 +17,7 @@ BIN="$OUT/bin"
 mkdir -p "$MOD" "$LIB" "$BIN"
 
 # Library modules in dependency order.
-MODULES=(LassoHotkey LassoSettings LassoCapture LassoLLM LassoOverlay LassoUI)
+MODULES=(LassoHotkey LassoSettings LassoCapture LassoLLM LassoHistory LassoOverlay LassoUI)
 
 ARCH="$(uname -m)"
 FLAGS=(-target "$ARCH-apple-macosx14.0" -swift-version 5)

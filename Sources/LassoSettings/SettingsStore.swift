@@ -31,12 +31,15 @@ public final class SettingsStore: ObservableObject {
         static let defaultModelID = "defaultModelID"
         static let responseLanguage = "responseLanguage"
         static let onboardingDone = "screenPermissionExplained"
+        static let saveHistory = "saveHistory"
     }
 
     @Published public var hotkey: KeyCombo { didSet { save(hotkey, Keys.hotkey) } }
     @Published public var defaultModelID: String { didSet { save(defaultModelID, Keys.defaultModelID) } }
     @Published public var responseLanguage: ResponseLanguage { didSet { save(responseLanguage, Keys.responseLanguage) } }
     @Published public var hasExplainedScreenPermission: Bool { didSet { save(hasExplainedScreenPermission, Keys.onboardingDone) } }
+    /// Keep past captures and conversations in the local history.
+    @Published public var saveHistory: Bool { didSet { save(saveHistory, Keys.saveHistory) } }
     /// Providers that currently have a key stored.
     @Published public private(set) var configuredProviders: Set<Provider> = []
 
@@ -52,6 +55,7 @@ public final class SettingsStore: ObservableObject {
         defaultModelID = Self.load(String.self, Keys.defaultModelID, from: store) ?? fallbackModelID
         responseLanguage = Self.load(ResponseLanguage.self, Keys.responseLanguage, from: store) ?? .automatic
         hasExplainedScreenPermission = Self.load(Bool.self, Keys.onboardingDone, from: store) ?? false
+        saveHistory = Self.load(Bool.self, Keys.saveHistory, from: store) ?? true
         refreshConfiguredProviders()
     }
 

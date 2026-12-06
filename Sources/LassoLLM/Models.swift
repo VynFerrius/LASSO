@@ -39,8 +39,8 @@ public enum ModelCatalog {
 }
 
 /// One turn of the conversation about a capture.
-public struct ChatMessage: Identifiable, Equatable, Sendable {
-    public enum Role: String, Sendable { case user, assistant }
+public struct ChatMessage: Identifiable, Equatable, Sendable, Codable {
+    public enum Role: String, Sendable, Codable { case user, assistant }
     public let id: UUID
     public let role: Role
     public var text: String

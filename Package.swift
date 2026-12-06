@@ -13,10 +13,11 @@ let package = Package(
         .target(name: "LassoCapture"),
         .target(name: "LassoOverlay"),
         .target(name: "LassoLLM", dependencies: ["LassoSettings"]),
-        .target(name: "LassoUI", dependencies: ["LassoSettings", "LassoHotkey", "LassoLLM", "LassoCapture"]),
+        .target(name: "LassoHistory", dependencies: ["LassoLLM", "LassoSettings"]),
+        .target(name: "LassoUI", dependencies: ["LassoSettings", "LassoHotkey", "LassoLLM", "LassoCapture", "LassoHistory"]),
         .executableTarget(
             name: "LASSO",
-            dependencies: ["LassoHotkey", "LassoSettings", "LassoCapture", "LassoOverlay", "LassoLLM", "LassoUI"]
+            dependencies: ["LassoHotkey", "LassoSettings", "LassoCapture", "LassoOverlay", "LassoLLM", "LassoHistory", "LassoUI"]
         ),
         // Generates the app icon (.icns) and logo PNGs from code.
         .executableTarget(
@@ -35,6 +36,7 @@ let package = Package(
         .testTarget(name: "LassoLLMTests", dependencies: ["LassoLLM", "LassoSettings"]),
         .testTarget(name: "LassoOverlayTests", dependencies: ["LassoOverlay"]),
         .testTarget(name: "LassoSettingsTests", dependencies: ["LassoSettings", "LassoHotkey"]),
+        .testTarget(name: "LassoHistoryTests", dependencies: ["LassoHistory", "LassoLLM"]),
         .testTarget(name: "LassoUITests", dependencies: ["LassoUI", "LassoLLM", "LassoSettings"]),
     ]
 )

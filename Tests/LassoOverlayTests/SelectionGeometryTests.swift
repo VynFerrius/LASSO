@@ -49,4 +49,17 @@ import CoreGraphics
         let o = SelectionGeometry.panelOrigin(for: CGSize(width: 400, height: 300), beside: visible, in: visible)
         #expect(visible.contains(CGRect(origin: o, size: CGSize(width: 400, height: 300))))
     }
+
+    @Test func bottomAnchoredPanelAlignsWithSelectionBottomAndStaysVisible() {
+        let visible = CGRect(x: 0, y: 0, width: 1440, height: 875)
+        let size = CGSize(width: 480, height: 600)
+        let sel = CGRect(x: 100, y: 200, width: 300, height: 200)
+        let o = SelectionGeometry.bottomAnchoredOrigin(maxSize: size, beside: sel, in: visible)
+        #expect(o.x == sel.maxX + 12)
+        #expect(o.y == sel.minY)
+        // Near the top: pushed down so the fully grown panel still fits.
+        let high = CGRect(x: 100, y: 700, width: 300, height: 150)
+        let h = SelectionGeometry.bottomAnchoredOrigin(maxSize: size, beside: high, in: visible)
+        #expect(visible.contains(CGRect(origin: h, size: size)))
+    }
 }

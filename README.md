@@ -15,11 +15,12 @@
 
 1. Pulsas **⇧⌘Espacio** (configurable) estés donde estés.
 2. La pantalla se oscurece y arrastras para seleccionar una región, como con ⇧⌘4. **Esc** cancela.
-3. LASSO captura **solo esa región** con ScreenCaptureKit y abre una ventana flotante junto a ella con:
-   - una miniatura de la captura;
-   - el selector de modelo (Anthropic Claude u OpenAI GPT con visión);
-   - una caja para preguntar: **↩** envía y la respuesta llega en streaming con Markdown;
-   - la conversación, que puedes seguir sobre la misma captura.
+3. LASSO captura **solo esa región** con ScreenCaptureKit; la selección se queda marcada en pantalla y al lado aparece un panel de cristal (blur) con:
+   - abajo, la caja para preguntar con la miniatura y el selector de modelo (Claude u OpenAI GPT con visión): **↩** envía;
+   - encima, la conversación: las respuestas llegan en streaming con Markdown y el panel crece hacia arriba;
+   - **Nueva captura**, **Historial** (vuelve a cualquier captura anterior y sigue la conversación) y **Continuar en Claude / ChatGPT** (abre la app con la conversación escrita y la captura en el portapapeles para pegarla con ⌘V).
+
+   No existe una API para escribir directamente en el historial de Claude o ChatGPT: al enviar el mensaje que LASSO deja preparado, la conversación queda guardada allí.
 
 El modelo recibe **únicamente** la imagen recortada, tus mensajes y el system prompt
 *«Responde únicamente sobre el contenido de la imagen.»*, seguido de la instrucción de idioma.
@@ -33,7 +34,8 @@ El modelo recibe **únicamente** la imagen recortada, tus mensajes y el system p
 ## Privacidad
 
 - **Captura:** solo la región que seleccionas, en el momento en que la seleccionas. Las ventanas de LASSO quedan excluidas de la imagen.
-- **Disco:** no se graba vídeo ni se guardan capturas.
+- **Disco:** no se graba vídeo. El **historial** (captura + conversación) se guarda solo en este Mac, en `~/Library/Application Support/io.github.lasso.LASSO/History` (últimas 100); se puede desactivar o borrar en Ajustes.
+- **Continuar en Claude/ChatGPT:** solo ocurre si pulsas el botón; abre la app con la conversación en el cuadro de texto y copia la captura al portapapeles.
 - **API keys:** se guardan en el **Llavero de macOS** y solo se envían al proveedor correspondiente.
 - **OpenAI:** las peticiones se hacen con `store: false`.
 - **Primer uso:** antes de que macOS pida el permiso de **Grabación de pantalla**, LASSO explica para qué lo necesita.
@@ -120,7 +122,8 @@ Sources/
 ├─ LassoCapture/   ScreenCaptureKit (solo la región), permiso, captura demo, codificación PNG
 ├─ LassoOverlay/   Overlay multipantalla para seleccionar y geometría (probada con tests)
 ├─ LassoLLM/       Protocolo LLMClient, parser SSE, clientes de Anthropic, OpenAI y Mock, catálogo de modelos
-├─ LassoUI/        Panel de chat, render de Markdown, Ajustes, grabador de atajos, aviso de permiso, logo
+├─ LassoHistory/   Historial local de capturas y conversaciones (JSON + PNG; en memoria en la demo)
+├─ LassoUI/        Paneles de cristal (chat, historial), Markdown, Ajustes, atajos, permiso, logo, "Continuar en…"
 └─ LASSO/          Punto de entrada (MenuBarExtra) y AppCoordinator (atajo → selección → captura → chat)
 Tools/
 ├─ lasso-icon/       Genera el .icns y el logo desde código (LogoArtwork)

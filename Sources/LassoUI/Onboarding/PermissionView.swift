@@ -26,7 +26,7 @@ public struct PermissionView: View {
 
             VStack(alignment: .leading, spacing: 8) {
                 point("rectangle.dashed", "Solo captura la región que tú seleccionas, en el momento en que la seleccionas.")
-                point("video.slash", "No graba vídeo ni guarda capturas en el disco.")
+                point("video.slash", "No graba vídeo. El historial queda solo en este Mac y puedes desactivarlo.")
                 point("paperplane", "La imagen recortada se envía únicamente al modelo que elijas, y solo cuando preguntas.")
             }
 

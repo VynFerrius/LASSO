@@ -42,6 +42,7 @@ struct MenuContent: View {
         if let error = coordinator.hotkeyError {
             Text("⚠︎ \(error)")
         }
+        Button("Historial…") { coordinator.showHistory() }
         Divider()
         Button("Ajustes…") { coordinator.showSettings() }
             .keyboardShortcut(",")

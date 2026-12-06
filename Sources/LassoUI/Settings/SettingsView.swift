@@ -7,10 +7,14 @@ public struct SettingsView: View {
     @ObservedObject var settings: SettingsStore
     var onRecordingChange: (Bool) -> Void
     var hotkeyError: String?
+    var onClearHistory: (() -> Void)?
+    @State private var confirmClear = false
 
-    public init(settings: SettingsStore, hotkeyError: String? = nil, onRecordingChange: @escaping (Bool) -> Void) {
+    public init(settings: SettingsStore, hotkeyError: String? = nil,
+                onClearHistory: (() -> Void)? = nil, onRecordingChange: @escaping (Bool) -> Void) {
         self.settings = settings
         self.hotkeyError = hotkeyError
+        self.onClearHistory = onClearHistory
         self.onRecordingChange = onRecordingChange
     }
 
@@ -56,6 +60,25 @@ public struct SettingsView: View {
                 Text(settings.environment.isDemo
                      ? "En demo no se guardan en el Llavero."
                      : "Se guardan en el Llavero de macOS y solo se envían al proveedor correspondiente.")
+                    .font(.caption).foregroundStyle(.secondary)
+            }
+
+            Section {
+                Toggle("Guardar historial de capturas", isOn: $settings.saveHistory)
+                if let onClearHistory {
+                    Button("Borrar historial…", role: .destructive) { confirmClear = true }
+                        .confirmationDialog("¿Borrar todo el historial?", isPresented: $confirmClear) {
+                            Button("Borrar todo", role: .destructive, action: onClearHistory)
+                        } message: {
+                            Text("Se eliminarán las capturas y conversaciones guardadas. No se puede deshacer.")
+                        }
+                }
+            } header: {
+                Text("Historial")
+            } footer: {
+                Text(settings.environment.isDemo
+                     ? "En demo el historial solo vive en memoria."
+                     : "Las capturas y conversaciones se guardan solo en este Mac (últimas 100).")
                     .font(.caption).foregroundStyle(.secondary)
             }
         }

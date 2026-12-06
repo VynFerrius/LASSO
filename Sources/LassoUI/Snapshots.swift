@@ -16,9 +16,17 @@ public enum Snapshots {
             ChatMessage(role: .user, text: "¿Qué trimestre fue mejor?"),
             ChatMessage(role: .assistant, text: MockClient.answer(for: request)),
         ]
-        model.input = "¿Y cuánto creció respecto a T3?"
-        let view = ChatView(model: model, settings: settings, onOpenSettings: {}, onClose: {})
-            .frame(width: 420, height: 620)
+        model.input = ""
+        // Approximates the glass panel over a dark desktop for the README.
+        let actions = ChatActions(openSettings: {}, newCapture: {}, showHistory: {})
+        let view = ChatView(model: model, settings: settings, actions: actions, onClose: {})
+            .background(
+                RoundedRectangle(cornerRadius: ChatPanel.cornerRadius, style: .continuous)
+                    .fill(Color(white: 0.16).opacity(0.92))
+            )
+            .padding(28)
+            .background(LinearGradient(colors: [Color(red: 0.20, green: 0.22, blue: 0.30), Color(red: 0.09, green: 0.10, blue: 0.14)],
+                                       startPoint: .topLeading, endPoint: .bottomTrailing))
         return NSHostingView(rootView: view)
     }
 
