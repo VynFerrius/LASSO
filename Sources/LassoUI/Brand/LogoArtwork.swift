@@ -4,54 +4,57 @@ import CoreGraphics
 /// The LASSO mark, drawn entirely in code so the app icon, the menu bar
 /// glyph and the README logo all come from one source of truth.
 ///
-/// Concept: a single lasso stroke — the selection you draw — in white on a
+/// Concept: a camera-style capture frame (four rounded corner brackets)
+/// with a sparkle inside: capture a region and ask AI about it. White on a
 /// graphite tile.
 public enum LogoArtwork {
     // MARK: Design space (1024 × 1024, y grows downwards)
 
     static let canvas: CGFloat = 1024
-    static let loopCenter = CGPoint(x: 512, y: 450)
-    static let loopRadii = CGSize(width: 262, height: 188)
-    static let loopRotation: CGFloat = -14 * .pi / 180
-    static let loopStart: CGFloat = 0.62 * .pi
-    static let loopOvershoot: CGFloat = 0.0
-    static let tailEnd = CGPoint(x: 650, y: 846)
+    static let frameRect = CGRect(x: 272, y: 272, width: 480, height: 480)
+    static let cornerLength: CGFloat = 140
+    static let cornerRadius: CGFloat = 70
+    static let frameWidth: CGFloat = 48
+    static let mainSparkle = (center: CGPoint(x: 490, y: 535), radius: CGFloat(130))
+    static let smallSparkle = (center: CGPoint(x: 625, y: 395), radius: CGFloat(58))
 
-    static func loopPoint(_ t: CGFloat) -> CGPoint {
-        let x = loopRadii.width * cos(t)
-        let y = loopRadii.height * sin(t)
-        let c = cos(loopRotation), s = sin(loopRotation)
-        return CGPoint(x: loopCenter.x + x * c - y * s, y: loopCenter.y + x * s + y * c)
-    }
-
-    static func loopTangent(_ t: CGFloat) -> CGVector {
-        let dx = -loopRadii.width * sin(t)
-        let dy = loopRadii.height * cos(t)
-        let c = cos(loopRotation), s = sin(loopRotation)
-        let v = CGVector(dx: dx * c - dy * s, dy: dx * s + dy * c)
-        let len = hypot(v.dx, v.dy)
-        return CGVector(dx: v.dx / len, dy: v.dy / len)
-    }
-
-    /// The rope: a tail that sweeps up into the loop, goes all the way round
-    /// and overshoots so it crosses itself like a real lasso knot.
-    static func lassoPath() -> CGPath {
-        let path = CGMutablePath()
-        let p0 = loopPoint(loopStart)
-        let tan = loopTangent(loopStart)
-        path.move(to: tailEnd)
-        path.addCurve(
-            to: p0,
-            control1: CGPoint(x: tailEnd.x - 120, y: tailEnd.y - 70),
-            control2: CGPoint(x: p0.x - tan.dx * 170, y: p0.y - tan.dy * 170)
-        )
-        let steps = 240
-        let end = loopStart + 2 * .pi + loopOvershoot
-        for i in 1...steps {
-            let t = loopStart + (end - loopStart) * CGFloat(i) / CGFloat(steps)
-            path.addLine(to: loopPoint(t))
+    /// Four rounded corner brackets around `rect`.
+    static func framePath(_ rect: CGRect = frameRect, length: CGFloat = cornerLength, radius: CGFloat = cornerRadius) -> CGPath {
+        let r = rect, L = length
+        let p = CGMutablePath()
+        let corners: [(start: CGPoint, corner: CGPoint, end: CGPoint)] = [
+            (CGPoint(x: r.minX, y: r.minY + L), CGPoint(x: r.minX, y: r.minY), CGPoint(x: r.minX + L, y: r.minY)),
+            (CGPoint(x: r.maxX - L, y: r.minY), CGPoint(x: r.maxX, y: r.minY), CGPoint(x: r.maxX, y: r.minY + L)),
+            (CGPoint(x: r.maxX, y: r.maxY - L), CGPoint(x: r.maxX, y: r.maxY), CGPoint(x: r.maxX - L, y: r.maxY)),
+            (CGPoint(x: r.minX + L, y: r.maxY), CGPoint(x: r.minX, y: r.maxY), CGPoint(x: r.minX, y: r.maxY - L)),
+        ]
+        for c in corners {
+            p.move(to: c.start)
+            p.addArc(tangent1End: c.corner, tangent2End: c.end, radius: radius)
+            p.addLine(to: c.end)
         }
-        return path
+        return p
+    }
+
+    /// Four-pointed sparkle with concave sides.
+    static func sparklePath(center c: CGPoint, radius r: CGFloat) -> CGPath {
+        let p = CGMutablePath()
+        p.move(to: CGPoint(x: c.x, y: c.y - r))
+        p.addQuadCurve(to: CGPoint(x: c.x + r, y: c.y), control: c)
+        p.addQuadCurve(to: CGPoint(x: c.x, y: c.y + r), control: c)
+        p.addQuadCurve(to: CGPoint(x: c.x - r, y: c.y), control: c)
+        p.addQuadCurve(to: CGPoint(x: c.x, y: c.y - r), control: c)
+        p.closeSubpath()
+        return p
+    }
+
+    /// The whole mark as one fillable shape (frame outline + sparkles).
+    static func markPath(frameWidth width: CGFloat = frameWidth) -> CGPath {
+        let p = CGMutablePath()
+        p.addPath(framePath().copy(strokingWithWidth: width, lineCap: .round, lineJoin: .round, miterLimit: 10))
+        p.addPath(sparklePath(center: mainSparkle.center, radius: mainSparkle.radius))
+        p.addPath(sparklePath(center: smallSparkle.center, radius: smallSparkle.radius))
+        return p
     }
 
     // MARK: Colors
@@ -87,7 +90,7 @@ public enum LogoArtwork {
         ctx.saveGState()
         ctx.setShadow(offset: CGSize(width: 0, height: 12), blur: 28, color: rgb(0x000000, 0.30))
         ctx.addPath(tilePath)
-        ctx.setFillColor(rgb(0x1C1C1F))
+        ctx.setFillColor(rgb(0x17171A))
         ctx.fillPath()
         ctx.restoreGState()
 
@@ -95,11 +98,10 @@ public enum LogoArtwork {
         ctx.addPath(tilePath)
         ctx.clip()
         ctx.drawLinearGradient(
-            gradient([rgb(0x2C2C30), rgb(0x161618)], [0, 1]),
+            gradient([rgb(0x2A2A2E), rgb(0x111113)], [0, 1]),
             start: CGPoint(x: 512, y: 100), end: CGPoint(x: 512, y: 924), options: []
         )
-        // The mark: one white lasso stroke.
-        ctx.addPath(lassoPath().copy(strokingWithWidth: 62, lineCap: .round, lineJoin: .round, miterLimit: 10))
+        ctx.addPath(markPath())
         ctx.setFillColor(rgb(0xF5F5F7))
         ctx.fillPath()
         ctx.restoreGState()
@@ -130,14 +132,15 @@ public enum LogoArtwork {
     public static func menuBarImage(pointSize: CGFloat = 18) -> NSImage {
         let image = NSImage(size: NSSize(width: pointSize, height: pointSize), flipped: true) { rect in
             guard let ctx = NSGraphicsContext.current?.cgContext else { return false }
-            // Fit the lasso (design-space box) into the glyph.
-            let box = CGRect(x: 215, y: 230, width: 600, height: 650)
+            // Fit the mark (frame plus stroke) into the glyph.
+            let box = frameRect.insetBy(dx: -40, dy: -40)
             let scale = min(rect.width / box.width, rect.height / box.height)
             ctx.translateBy(x: (rect.width - box.width * scale) / 2, y: (rect.height - box.height * scale) / 2)
             ctx.scaleBy(x: scale, y: scale)
             ctx.translateBy(x: -box.minX, y: -box.minY)
             ctx.setFillColor(NSColor.black.cgColor)
-            ctx.addPath(lassoPath().copy(strokingWithWidth: 80, lineCap: .round, lineJoin: .round, miterLimit: 10))
+            // A bolder frame so it stays legible at 18 pt.
+            ctx.addPath(markPath(frameWidth: 60))
             ctx.fillPath()
             return true
         }

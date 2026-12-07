@@ -137,8 +137,11 @@ struct ChatPanelRoot: View {
             Color.clear.preference(key: PanelHeightKey.self, value: proxy.size.height)
         })
         .onPreferenceChange(PanelHeightKey.self) { height in
-            if !state.showingHistory, state.model != nil { state.chatHeight = height }
-            onHeightChange(height)
+            // SwiftUI delivers preference changes on the main thread.
+            MainActor.assumeIsolated {
+                if !state.showingHistory, state.model != nil { state.chatHeight = height }
+                onHeightChange(height)
+            }
         }
         .animation(.easeInOut(duration: 0.18), value: state.showingHistory)
     }
