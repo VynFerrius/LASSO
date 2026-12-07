@@ -16,7 +16,7 @@ public enum LogoArtwork {
     static let cornerRadius: CGFloat = 70
     static let frameWidth: CGFloat = 48
     static let mainSparkle = (center: CGPoint(x: 490, y: 535), radius: CGFloat(130))
-    static let smallSparkle = (center: CGPoint(x: 625, y: 395), radius: CGFloat(58))
+    static let smallSparkle = (center: CGPoint(x: 592, y: 433), radius: CGFloat(56))
 
     /// Four rounded corner brackets around `rect`.
     static func framePath(_ rect: CGRect = frameRect, length: CGFloat = cornerLength, radius: CGFloat = cornerRadius) -> CGPath {
