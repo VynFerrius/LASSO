@@ -2,41 +2,41 @@
 import PackageDescription
 
 let package = Package(
-    name: "LASSO",
+    name: "Loupe",
     platforms: [.macOS(.v14)],
     products: [
-        .executable(name: "LASSO", targets: ["LASSO"]),
+        .executable(name: "Loupe", targets: ["Loupe"]),
     ],
     targets: [
-        .target(name: "LassoHotkey"),
-        .target(name: "LassoSettings", dependencies: ["LassoHotkey"]),
-        .target(name: "LassoCapture"),
-        .target(name: "LassoOverlay"),
-        .target(name: "LassoLLM", dependencies: ["LassoSettings"]),
-        .target(name: "LassoHistory", dependencies: ["LassoLLM", "LassoSettings"]),
-        .target(name: "LassoUI", dependencies: ["LassoSettings", "LassoHotkey", "LassoLLM", "LassoCapture", "LassoHistory"]),
+        .target(name: "LoupeHotkey"),
+        .target(name: "LoupeSettings", dependencies: ["LoupeHotkey"]),
+        .target(name: "LoupeCapture"),
+        .target(name: "LoupeOverlay"),
+        .target(name: "LoupeLLM", dependencies: ["LoupeSettings"]),
+        .target(name: "LoupeHistory", dependencies: ["LoupeLLM", "LoupeSettings"]),
+        .target(name: "LoupeUI", dependencies: ["LoupeSettings", "LoupeHotkey", "LoupeLLM", "LoupeCapture", "LoupeHistory"]),
         .executableTarget(
-            name: "LASSO",
-            dependencies: ["LassoHotkey", "LassoSettings", "LassoCapture", "LassoOverlay", "LassoLLM", "LassoHistory", "LassoUI"]
+            name: "Loupe",
+            dependencies: ["LoupeHotkey", "LoupeSettings", "LoupeCapture", "LoupeOverlay", "LoupeLLM", "LoupeHistory", "LoupeUI"]
         ),
         // Generates the app icon (.icns) and logo PNGs from code.
         .executableTarget(
-            name: "lasso-icon",
-            dependencies: ["LassoUI"],
-            path: "Tools/lasso-icon"
+            name: "loupe-icon",
+            dependencies: ["LoupeUI"],
+            path: "Tools/loupe-icon"
         ),
         // Renders UI screenshots off-screen for the README.
         .executableTarget(
-            name: "lasso-snapshots",
-            dependencies: ["LassoUI", "LassoCapture"],
-            path: "Tools/lasso-snapshots"
+            name: "loupe-snapshots",
+            dependencies: ["LoupeUI", "LoupeCapture"],
+            path: "Tools/loupe-snapshots"
         ),
-        .testTarget(name: "LassoHotkeyTests", dependencies: ["LassoHotkey"]),
-        .testTarget(name: "LassoCaptureTests", dependencies: ["LassoCapture"]),
-        .testTarget(name: "LassoLLMTests", dependencies: ["LassoLLM", "LassoSettings"]),
-        .testTarget(name: "LassoOverlayTests", dependencies: ["LassoOverlay"]),
-        .testTarget(name: "LassoSettingsTests", dependencies: ["LassoSettings", "LassoHotkey"]),
-        .testTarget(name: "LassoHistoryTests", dependencies: ["LassoHistory", "LassoLLM"]),
-        .testTarget(name: "LassoUITests", dependencies: ["LassoUI", "LassoLLM", "LassoSettings"]),
+        .testTarget(name: "LoupeHotkeyTests", dependencies: ["LoupeHotkey"]),
+        .testTarget(name: "LoupeCaptureTests", dependencies: ["LoupeCapture"]),
+        .testTarget(name: "LoupeLLMTests", dependencies: ["LoupeLLM", "LoupeSettings"]),
+        .testTarget(name: "LoupeOverlayTests", dependencies: ["LoupeOverlay"]),
+        .testTarget(name: "LoupeSettingsTests", dependencies: ["LoupeSettings", "LoupeHotkey"]),
+        .testTarget(name: "LoupeHistoryTests", dependencies: ["LoupeHistory", "LoupeLLM"]),
+        .testTarget(name: "LoupeUITests", dependencies: ["LoupeUI", "LoupeLLM", "LoupeSettings"]),
     ]
 )

@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds LASSO's modules and executables with plain `swiftc`.
+# Builds Loupe's modules and executables with plain `swiftc`.
 # Works with just the Xcode Command Line Tools (no SwiftPM / Xcode needed).
 #
 #   scripts/build.sh            # debug build (testable modules)
@@ -17,7 +17,7 @@ BIN="$OUT/bin"
 mkdir -p "$MOD" "$LIB" "$BIN"
 
 # Library modules in dependency order.
-MODULES=(LassoHotkey LassoSettings LassoCapture LassoLLM LassoHistory LassoOverlay LassoUI)
+MODULES=(LoupeHotkey LoupeSettings LoupeCapture LoupeLLM LoupeHistory LoupeOverlay LoupeUI)
 
 ARCH="$(uname -m)"
 FLAGS=(-target "$ARCH-apple-macosx14.0" -swift-version 5)
@@ -69,7 +69,7 @@ build_exe() { # name, source dir, extra flags...
   swiftc "${FLAGS[@]}" "$@" -module-name "${name//-/_}" "${LINK[@]}" "${files[@]}" -o "$BIN/$name"
 }
 
-build_exe LASSO "$ROOT/Sources/LASSO" -parse-as-library
-build_exe lasso-icon "$ROOT/Tools/lasso-icon"
-build_exe lasso-snapshots "$ROOT/Tools/lasso-snapshots"
+build_exe Loupe "$ROOT/Sources/Loupe" -parse-as-library
+build_exe loupe-icon "$ROOT/Tools/loupe-icon"
+build_exe loupe-snapshots "$ROOT/Tools/loupe-snapshots"
 echo "✓ Built into $OUT"

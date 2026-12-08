@@ -10,3 +10,8 @@ DerivedData/
 /.claude/
 CLAUDE.md
 *.prompt.md
+
+# Demo video project (local only)
+/video/
+/video-casos/
+/loupe.mp4

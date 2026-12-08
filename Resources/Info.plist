@@ -5,17 +5,17 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>es</string>
 	<key>CFBundleExecutable</key>
-	<string>LASSO</string>
+	<string>Loupe</string>
 	<key>CFBundleIconFile</key>
 	<string>AppIcon</string>
 	<key>CFBundleIdentifier</key>
-	<string>io.github.lasso.LASSO</string>
+	<string>io.github.loupe.Loupe</string>
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>LASSO</string>
+	<string>Loupe</string>
 	<key>CFBundleDisplayName</key>
-	<string>LASSO</string>
+	<string>Loupe</string>
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,8 +29,8 @@
 	<key>NSHighResolutionCapable</key>
 	<true/>
 	<key>NSScreenCaptureUsageDescription</key>
-	<string>LASSO captura solo la región que seleccionas para enviarla al modelo que elijas.</string>
-	<key>LassoDemoMode</key>
+	<string>Loupe captura solo la región que seleccionas para enviarla al modelo que elijas.</string>
+	<key>LoupeDemoMode</key>
 	<false/>
 </dict>
 </plist>
