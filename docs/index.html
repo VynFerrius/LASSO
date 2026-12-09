@@ -247,6 +247,46 @@
   [data-r] { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
   [data-r].in { opacity: 1; transform: none; }
 
+
+  /* ---------- liquid-glass menu button ---------- */
+  .mbtn {
+    position: fixed; top: 16px; right: 20px; z-index: 46; width: 46px; height: 46px; border-radius: 50%;
+    display: grid; place-content: center; gap: 4px; cursor: pointer; color: #fff;
+    border: 1px solid rgba(255,255,255,0.18);
+    background:
+      radial-gradient(120% 90% at 30% 0%, rgba(255,255,255,0.28), rgba(255,255,255,0) 55%),
+      linear-gradient(180deg, rgba(255,255,255,0.10), rgba(255,255,255,0.02));
+    backdrop-filter: blur(18px) saturate(1.8) brightness(1.1); -webkit-backdrop-filter: blur(18px) saturate(1.8) brightness(1.1);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(255,255,255,0.06),
+      inset 0 0 12px rgba(255,255,255,0.06), 0 10px 30px -8px rgba(0,0,0,0.7);
+    transition: transform .35s var(--ease), box-shadow .35s;
+  }
+  .mbtn:hover { transform: scale(1.06); }
+  .mbtn:active { transform: scale(0.94); }
+  .mbtn span { display: block; width: 18px; height: 1.8px; border-radius: 2px; background: currentColor; transition: transform .35s var(--ease), opacity .25s; }
+  .mbtn[aria-expanded="true"] span:nth-child(1) { transform: translateY(5.8px) rotate(45deg); }
+  .mbtn[aria-expanded="true"] span:nth-child(2) { opacity: 0; }
+  .mbtn[aria-expanded="true"] span:nth-child(3) { transform: translateY(-5.8px) rotate(-45deg); }
+  .menu {
+    position: fixed; top: 70px; right: 20px; z-index: 46; min-width: 190px; padding: 6px;
+    border-radius: 18px; border: 1px solid rgba(255,255,255,0.16);
+    background:
+      radial-gradient(120% 60% at 20% 0%, rgba(255,255,255,0.14), rgba(255,255,255,0) 60%),
+      rgba(28,28,31,0.55);
+    backdrop-filter: blur(24px) saturate(1.8); -webkit-backdrop-filter: blur(24px) saturate(1.8);
+    box-shadow: inset 0 1px 0 rgba(255,255,255,0.25), 0 24px 60px -16px rgba(0,0,0,0.85);
+    transform-origin: top right; transform: scale(.92) translateY(-6px); opacity: 0; pointer-events: none;
+    transition: transform .3s var(--ease), opacity .2s;
+  }
+  .menu.on { transform: none; opacity: 1; pointer-events: auto; }
+  .menu a {
+    display: flex; justify-content: space-between; align-items: center; padding: 9px 12px; border-radius: 11px;
+    font-size: 14.5px; color: rgba(255,255,255,0.82); text-decoration: none; transition: background .15s, color .15s;
+  }
+  .menu a:hover, .menu a:focus-visible { background: rgba(255,255,255,0.09); color: #fff; outline: none; }
+  .menu a span { color: var(--faint); }
+  .menu hr { border: 0; height: 1px; background: rgba(255,255,255,0.1); margin: 5px 8px; }
+
   /* ---------- selection (the product, in the page) ---------- */
   html.selecting, html.selecting * { user-select: none !important; -webkit-user-select: none !important; cursor: crosshair !important; }
   .capture {
@@ -394,12 +434,20 @@
 
 <nav>
   <a class="brand" href="#top">Loupe</a>
-  <a class="l" href="#como-funciona">Cómo funciona</a>
-  <a class="l" href="#privacidad">Privacidad</a>
-  <a class="l" href="#windows">Windows</a>
-  <a class="l" href="#instalar">Instalar</a>
   <a class="gh" href="https://github.com/VynFerrius/Loupe">GitHub</a>
 </nav>
+
+<button class="mbtn" id="mbtn" aria-label="Menú" aria-expanded="false" aria-controls="menu"><span></span><span></span><span></span></button>
+<div class="menu" id="menu" role="menu">
+  <a href="#top" role="menuitem">Inicio</a>
+  <a href="#como-funciona" role="menuitem">Cómo funciona</a>
+  <a href="#app" role="menuitem">La app</a>
+  <a href="#privacidad" role="menuitem">Privacidad</a>
+  <a href="#windows" role="menuitem">Windows</a>
+  <a href="#instalar" role="menuitem">Instalar</a>
+  <hr>
+  <a href="https://github.com/VynFerrius/Loupe" role="menuitem">GitHub <span>↗</span></a>
+</div>
 
 <div class="wrap" id="top">
 
@@ -453,7 +501,7 @@
     </div>
   </section>
 
-  <section>
+  <section id="app">
     <div class="head" data-r>
       <h2>Nativa, rápida y discreta.</h2>
       <p>Hecha en Swift para macOS. Se abre al instante y no se interpone en lo que estás haciendo.</p>
@@ -626,7 +674,7 @@
   /* ---------- selection: the product, inside the page ---------- */
   const capture = $("#capture"), live = $("#sel-live");
   let drag = null, current = null, justDragged = false;
-  const NOSEL = "a, button, input, textarea, select, pre, code, kbd, label, nav, .lp, .modal, .poll, .term";
+  const NOSEL = "a, button, input, textarea, select, pre, code, kbd, label, nav, .lp, .modal, .poll, .term, .mbtn, .menu";
 
   function enterCapture() {
     closeIntro(false);
@@ -838,6 +886,15 @@ open build/Loupe.app</code></pre>`;
   }
 
   /* ---------- intro popup ---------- */
+
+  /* ---------- menu ---------- */
+  const mbtn = $("#mbtn"), menu = $("#menu");
+  const setMenu = (on) => { menu.classList.toggle("on", on); mbtn.setAttribute("aria-expanded", on); };
+  mbtn.addEventListener("click", (e) => { e.stopPropagation(); setMenu(!menu.classList.contains("on")); });
+  menu.addEventListener("click", (e) => { e.stopPropagation(); if (e.target.closest("a")) setMenu(false); });
+  document.addEventListener("click", () => setMenu(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+
   const intro = $("#intro");
   function closeIntro(pulse) {
     if (!intro.classList.contains("on")) return;
