@@ -193,7 +193,8 @@
   .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   .live i { width: 8px; height: 8px; border-radius: 50%; background: #34d058; box-shadow: 0 0 0 0 rgba(52,208,88,.6); animation: ping 1.8s infinite; }
   @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(52,208,88,0); } 100% { box-shadow: 0 0 0 0 rgba(52,208,88,0); } }
-  .poll h3 { font-size: 26px; letter-spacing: -0.02em; margin: 4px 0 22px; font-weight: 500; }
+  .poll h3 { font-size: 26px; letter-spacing: -0.02em; line-height: 1.25; margin: 4px 0 8px; font-weight: 500; }
+  .poll .sub { color: var(--muted); font-size: 15px; margin-bottom: 22px; }
   .opt {
     width: 100%; position: relative; display: flex; align-items: center; justify-content: space-between;
     padding: 18px 20px; border-radius: 16px; border: 1px solid var(--line-hi); background: rgba(255,255,255,0.03);
@@ -549,9 +550,10 @@
       <div class="top">
         <div class="live"><i></i>En directo</div>
       </div>
-      <h3>¿Quieres Loupe también para Windows?</h3>
-      <button class="opt yes" data-vote="yes"><div class="fill"></div><span>Sí, la quiero <svg class="chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="pct" data-pct="yes">–</span></button>
-      <button class="opt no" data-vote="no"><div class="fill"></div><span>No, con Mac me vale <svg class="chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="pct" data-pct="no">–</span></button>
+      <h3>¡Hola! 👋 ¿Te gustaría tener Loupe también en Windows?</h3>
+      <p class="sub">Estamos pensando qué hacer después y tu opinión nos ayuda mucho. Es solo un clic.</p>
+      <button class="opt yes" data-vote="yes"><div class="fill"></div><span>¡Sí, me encantaría! <svg class="chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="pct" data-pct="yes">–</span></button>
+      <button class="opt no" data-vote="no"><div class="fill"></div><span>De momento no, gracias <svg class="chk" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5L20 7"/></svg></span><span class="pct" data-pct="no">–</span></button>
       <div class="meta"><span id="poll-total">Cargando votos…</span><span>Anónimo: sin cuentas, sin cookies, sin datos.</span></div>
     </div>
   </section>
