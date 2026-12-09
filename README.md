@@ -7,7 +7,8 @@
 
 <p align="center">
   Selecciona una región de la pantalla y pregúntale a Claude o a GPT sobre ella.<br>
-  App nativa de macOS para la barra de menú · Swift + SwiftUI · sin dependencias externas.
+  App nativa de macOS para la barra de menú · Swift + SwiftUI · sin dependencias externas.<br><br>
+  <a href="https://vynferrius.github.io/Loupe/"><b>Pruébala en la web →</b></a> · <a href="#instalación">Instalación</a> · <a href="#api-key-qué-es-y-cómo-conseguirla">API key</a>
 </p>
 
 ---
@@ -45,13 +46,64 @@ El modelo recibe **únicamente** la imagen recortada, tus mensajes y el system p
 
 <p align="center"><img src="docs/screenshot-permission.png" width="420" alt="Permiso de pantalla"></p>
 
-## Requisitos
+## Instalación
 
-- macOS 14 Sonoma o posterior.
-- Las Command Line Tools de Xcode (`xcode-select --install`) o Xcode completo.
-- Una API key de [Anthropic](https://console.anthropic.com/settings/keys), de [OpenAI](https://platform.openai.com/api-keys) o de los dos.
+Loupe es open source y gratis. No se descarga como app ya hecha: **te la compilas tú en tu Mac**, con un solo comando. Tarda un par de minutos.
 
-## Compilar
+### Qué necesitas
+
+- Un Mac con **macOS 14 Sonoma** o posterior.
+- Las **Command Line Tools de Xcode** (gratis). No hace falta Xcode completo.
+- Una **API key** de Anthropic (Claude) o de OpenAI (GPT). Más abajo explico cómo conseguirla.
+
+### Paso a paso
+
+1. Abre la **Terminal** (Aplicaciones › Utilidades › Terminal).
+2. Instala las herramientas de compilación, si no las tienes. Se abre una ventana de Apple: pulsa *Instalar*.
+
+   ```bash
+   xcode-select --install
+   ```
+
+3. Descarga Loupe y compílala:
+
+   ```bash
+   git clone https://github.com/VynFerrius/Loupe.git
+   cd Loupe
+   scripts/build-app.sh
+   ```
+
+4. Ábrela. Aparecerá su icono en la barra de menú, arriba a la derecha.
+
+   ```bash
+   open build/Loupe.app
+   ```
+
+   Si quieres tenerla siempre, arrastra `build/Loupe.app` a tu carpeta **Aplicaciones**.
+5. La primera vez, Loupe te explica por qué necesita el permiso de **Grabación de pantalla**. Acéptalo en *Ajustes del Sistema › Privacidad y seguridad › Grabación de pantalla* y vuelve a abrir la app.
+6. Abre **Ajustes…** desde el icono de la barra de menú y pega tu API key.
+7. Listo: pulsa **⇧⌘Espacio** en cualquier app, selecciona una región y pregunta.
+
+Para actualizarla más adelante: `cd Loupe && git pull && scripts/build-app.sh`.
+
+## API key: qué es y cómo conseguirla
+
+Loupe no incluye ningún modelo de IA. Habla directamente con Claude o con GPT usando **tu propia clave de API**.
+
+- **La app es gratis.** Lo que se paga es el uso del modelo, directamente al proveedor y según su tarifa (pago por uso con saldo prepago). Loupe no cobra nada ni pasa por ningún servidor intermedio.
+- **Una suscripción a Claude Pro/Max o ChatGPT Plus no sirve:** la API se contrata y se paga aparte.
+- **Basta con una clave.** Si pones las dos, puedes cambiar de modelo desde el panel.
+
+| Proveedor | Dónde crearla | Pasos |
+|---|---|---|
+| **Anthropic (Claude)** | [console.anthropic.com](https://console.anthropic.com/settings/keys) | Crea una cuenta, añade saldo en *Billing* y crea la clave en *API keys*. Empieza por `sk-ant-…` |
+| **OpenAI (GPT)** | [platform.openai.com](https://platform.openai.com/api-keys) | Crea una cuenta, añade saldo en *Billing* y crea la clave en *API keys*. Empieza por `sk-…` |
+
+La clave se guarda en el **Llavero de macOS** y solo se envía al proveedor correspondiente. Nunca la compartas ni la subas a ningún repositorio.
+
+¿Sin clave todavía? Prueba la app en **modo demo** (sección siguiente): funciona igual, con respuestas simuladas y sin coste.
+
+## Para desarrolladores
 
 ```bash
 scripts/build-app.sh            # → build/Loupe.app (release, firma ad-hoc)
@@ -60,9 +112,6 @@ scripts/test.sh                 # tests (Swift Testing)
 
 Los scripts usan `swiftc` directamente, así que funcionan solo con las Command Line Tools, sin SwiftPM ni Xcode.
 Con un toolchain completo también puedes usar `swift build`, `swift test` o abrir `Package.swift` en Xcode.
-
-Para usar la app, mueve `build/Loupe.app` a `/Applications` (opcional) y ábrela. Aparecerá su icono en la barra de menú.
-Abre **Ajustes…** y pega tu API key.
 
 ## Probar sin tocar nada: modo demo
 
@@ -150,4 +199,4 @@ scripts/build.sh && build/debug/bin/loupe-icon build/icon && iconutil -c icns bu
 
 ## Licencia
 
-[MIT](LICENSE)
+[MIT](LICENSE). La única fuente oficial de Loupe es este repositorio. Loupe no está afiliada a Anthropic ni a OpenAI.
