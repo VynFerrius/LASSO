@@ -625,7 +625,7 @@
 
   /* ---------- selection: the product, inside the page ---------- */
   const capture = $("#capture"), live = $("#sel-live");
-  let drag = null, current = null;
+  let drag = null, current = null, justDragged = false;
   const NOSEL = "a, button, input, textarea, select, pre, code, kbd, label, nav, .lp, .modal, .poll, .term";
 
   function enterCapture() {
@@ -660,6 +660,7 @@
     live.style.display = "none";
     if (!d.active) { if (capture.classList.contains("on")) capture.classList.remove("dragging"); return; }
     exitCapture();
+    justDragged = true; setTimeout(() => (justDragged = false), 400);
     const l = Math.min(d.x0, d.x), t = Math.min(d.y0, d.y), w = Math.abs(d.x - d.x0), h = Math.abs(d.y - d.y0);
     if (w < 14 || h < 14) return;
     openPanel({ x: l + scrollX, y: t + scrollY, w, h });
@@ -681,6 +682,11 @@
   document.addEventListener("selectstart", (e) => { if (drag && drag.active) e.preventDefault(); });
 
   $$("[data-try]").forEach((b) => b.addEventListener("click", enterCapture));
+  // A tap or click anywhere outside the chat panel closes it
+  document.addEventListener("click", (e) => {
+    if (!current || justDragged || current.panel.contains(e.target)) return;
+    closePanel();
+  });
   addEventListener("keydown", (e) => {
     if ((e.metaKey || e.ctrlKey) && e.shiftKey && e.code === "Space") { e.preventDefault(); enterCapture(); return; }
     if (e.key === "Escape") {
