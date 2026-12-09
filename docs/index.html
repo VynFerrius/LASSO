@@ -83,10 +83,9 @@
     animation: shine 4.5s ease-in-out 1s infinite;
   }
   @keyframes shine { 40%, 100% { transform: translateX(100%); } }
-  .hero .mark { width: 76px; height: 76px; margin: 34px auto 0; display: block; filter: drop-shadow(0 18px 40px rgba(0,0,0,.6)); }
   .hero h1 {
     font-size: clamp(40px, 7vw, 84px); line-height: 1.0; letter-spacing: -0.045em; font-weight: 700;
-    margin: 26px auto 22px; max-width: 12.5em;
+    margin: 30px auto 22px; max-width: 12.5em;
     background: linear-gradient(180deg, #fff 30%, #9c9ca6 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
   }
   .hero p.lead { color: var(--muted); font-size: clamp(17px, 1.6vw, 20px); max-width: 33em; margin: 0 auto; }
@@ -130,7 +129,6 @@
   /* ---------- sections ---------- */
   section { padding: 140px 0 0; position: relative; z-index: 1; }
   .head { text-align: center; margin-bottom: 52px; }
-  .eyebrow { font-size: 12.5px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--faint); font-weight: 650; }
   h2 {
     font-size: clamp(32px, 4.4vw, 52px); letter-spacing: -0.04em; line-height: 1.05; margin-top: 12px; font-weight: 700;
     background: linear-gradient(180deg, #fff 40%, #a1a1aa 100%); -webkit-background-clip: text; background-clip: text; color: transparent;
@@ -171,10 +169,15 @@
   .models span.on { color: #0a0a0c; background: var(--text); border-color: transparent; }
 
   /* gallery */
-  .gallery { display: grid; grid-template-columns: 1.05fr 1fr 0.9fr; gap: 18px; align-items: start; }
+  .gallery { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
   .gallery figure { transition: transform .5s var(--ease); }
   .gallery figure:hover { transform: translateY(-6px); }
-  .gallery img { width: 100%; border-radius: 18px; border: 1px solid var(--line); display: block; box-shadow: 0 30px 60px -30px rgba(0,0,0,.9); }
+  .gallery .shot {
+    aspect-ratio: 4 / 4.4; border-radius: 22px; border: 1px solid var(--line); overflow: hidden;
+    background: radial-gradient(120% 80% at 50% 0%, rgba(255,255,255,0.06), transparent 70%), #111114;
+    display: grid; place-items: center; padding: 22px; box-shadow: 0 30px 60px -30px rgba(0,0,0,.9);
+  }
+  .gallery img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 14px; display: block; }
   .gallery figcaption { color: var(--faint); font-size: 14px; margin-top: 12px; text-align: center; }
 
   /* privacy */
@@ -186,7 +189,7 @@
 
   /* poll */
   .poll { max-width: 620px; margin: 0 auto; padding: 32px; }
-  .poll .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .poll .top { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-bottom: 6px; }
   .live { display: inline-flex; align-items: center; gap: 8px; font-size: 13px; color: var(--muted); }
   .live i { width: 8px; height: 8px; border-radius: 50%; background: #34d058; box-shadow: 0 0 0 0 rgba(52,208,88,.6); animation: ping 1.8s infinite; }
   @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(52,208,88,0); } 100% { box-shadow: 0 0 0 0 rgba(52,208,88,0); } }
@@ -243,20 +246,6 @@
   /* reveal */
   [data-r] { opacity: 0; transform: translateY(26px); transition: opacity .9s var(--ease), transform .9s var(--ease); }
   [data-r].in { opacity: 1; transform: none; }
-
-  /* ---------- try-it floating pill ---------- */
-  .fab {
-    position: fixed; right: 22px; bottom: 22px; z-index: 45; display: inline-flex; align-items: center; gap: 10px;
-    padding: 12px 16px 12px 14px; border-radius: 999px; cursor: pointer; font-weight: 600; font-size: 14.5px; line-height: 1; font-family: inherit;
-    color: var(--text); background: rgba(24,24,27,0.75); border: 1px solid var(--line-hi);
-    backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: 0 16px 40px -12px rgba(0,0,0,.8);
-    transition: transform .3s var(--ease), background .3s;
-  }
-  .fab:hover { transform: translateY(-2px); background: rgba(40,40,44,0.85); }
-  .fab .sq { width: 16px; height: 16px; border: 1.5px dashed #fff; border-radius: 4px; }
-  .fab kbd { font-size: 11px; }
-  .fab.pulse { animation: fabpulse 1.6s ease-out 2; }
-  @keyframes fabpulse { 0% { box-shadow: 0 0 0 0 rgba(255,255,255,.45); } 100% { box-shadow: 0 0 0 18px rgba(255,255,255,0); } }
 
   /* ---------- selection (the product, in the page) ---------- */
   html.selecting, html.selecting * { user-select: none !important; -webkit-user-select: none !important; cursor: crosshair !important; }
@@ -391,8 +380,6 @@
   @media (max-width: 560px) {
     .priv { grid-template-columns: 1fr; }
     .btn kbd { display: none; }
-    .hint { padding-bottom: 40px; }
-    .fab kbd { display: none; }
     .demoart .mp { left: 180px; }
   }
   @media (prefers-reduced-motion: reduce) {
@@ -406,7 +393,7 @@
 <div class="spot"></div>
 
 <nav>
-  <a class="brand" href="#top"><img src="logo.png" alt="">Loupe</a>
+  <a class="brand" href="#top">Loupe</a>
   <a class="l" href="#como-funciona">Cómo funciona</a>
   <a class="l" href="#privacidad">Privacidad</a>
   <a class="l" href="#windows">Windows</a>
@@ -418,7 +405,6 @@
 
   <header class="hero">
     <span class="pill" data-r><b>Open source</b> Gratis · macOS 14+ · Swift nativo</span>
-    <img class="mark" src="logo.png" alt="Loupe" data-r>
     <h1 data-r>Pregúntale a la IA por cualquier parte de tu pantalla.</h1>
     <p class="lead" data-r>Selecciona una región, escribe tu pregunta y Claude o GPT te responden justo al lado. Sin capturas sueltas, sin copiar y pegar, sin cambiar de ventana.</p>
     <div class="cta" data-r>
@@ -440,7 +426,6 @@
 
   <section id="como-funciona">
     <div class="head" data-r>
-      <div class="eyebrow">Cómo funciona</div>
       <h2>Atajo, selección, respuesta.</h2>
       <p>Loupe vive en la barra de menú. Cuando lo necesitas, aparece; cuando terminas, desaparece.</p>
     </div>
@@ -470,20 +455,20 @@
 
   <section>
     <div class="head" data-r>
-      <div class="eyebrow">La app</div>
       <h2>Nativa, rápida y discreta.</h2>
+      <p>Hecha en Swift para macOS. Se abre al instante y no se interpone en lo que estás haciendo.</p>
     </div>
     <div class="gallery">
-      <figure data-r><img src="screenshot-chat.png" alt="Panel de chat de Loupe" loading="lazy"><figcaption>Respuestas con Markdown y código.</figcaption></figure>
-      <figure data-r><img src="screenshot-history.png" alt="Historial de capturas" loading="lazy"><figcaption>Historial para retomar cualquier captura.</figcaption></figure>
-      <figure data-r><img src="screenshot-settings.png" alt="Ajustes de Loupe" loading="lazy"><figcaption>Modelo, idioma, atajo y claves.</figcaption></figure>
+      <figure data-r><div class="shot"><img src="screenshot-chat.png" alt="Panel de chat de Loupe" loading="lazy"></div><figcaption>Respuestas con Markdown y código.</figcaption></figure>
+      <figure data-r><div class="shot"><img src="screenshot-history.png" alt="Historial de capturas" loading="lazy"></div><figcaption>Historial para retomar cualquier captura.</figcaption></figure>
+      <figure data-r><div class="shot"><img src="screenshot-settings.png" alt="Ajustes de Loupe" loading="lazy"></div><figcaption>Modelo, idioma, atajo y claves.</figcaption></figure>
     </div>
   </section>
 
   <section id="privacidad">
     <div class="head" data-r>
-      <div class="eyebrow">Privacidad</div>
       <h2>Tus capturas no pasan por nadie más.</h2>
+      <p>Sin servidores propios, sin analíticas y sin grabar tu pantalla.</p>
     </div>
     <div class="priv">
       <div class="card" data-r>
@@ -512,7 +497,6 @@
   <section id="windows">
     <div class="card poll" data-r>
       <div class="top">
-        <div class="eyebrow">Encuesta</div>
         <div class="live"><i></i>En directo</div>
       </div>
       <h3>¿Quieres Loupe también para Windows?</h3>
@@ -524,7 +508,6 @@
 
   <section id="instalar">
     <div class="head" data-r>
-      <div class="eyebrow">Instalar</div>
       <h2>Compílala en un minuto.</h2>
       <p>Loupe es open source: no se descarga como app, te la compilas tú en tu Mac con un comando.</p>
     </div>
@@ -568,7 +551,6 @@
   </footer>
 </div>
 
-<button class="fab" data-try><span class="sq"></span>Probar Loupe <kbd>⇧⌘␣</kbd></button>
 
 <div class="capture" id="capture"><div class="tip">Arrastra para seleccionar · <kbd>Esc</kbd> para cancelar</div></div>
 <div class="sel-live" id="sel-live"><span class="dim"></span></div>
@@ -604,7 +586,7 @@
   const finePointer = matchMedia("(pointer: fine)").matches;
 
   if (!finePointer) {
-    $("#hint-t").textContent = "Esta web es Loupe: toca «Probar Loupe» y selecciona cualquier parte.";
+    $("#hint-t").textContent = "Esta web es Loupe: toca «Probar aquí» y selecciona cualquier parte.";
     $("#intro p").textContent = "Toca «Probar ahora», selecciona cualquier parte de la página —un texto, una imagen, el vídeo— y pregúntale lo que quieras. Igual que en tu Mac.";
   }
 
@@ -644,7 +626,7 @@
   /* ---------- selection: the product, inside the page ---------- */
   const capture = $("#capture"), live = $("#sel-live");
   let drag = null, current = null;
-  const NOSEL = "a, button, input, textarea, select, pre, code, kbd, label, nav, .lp, .modal, .fab, .poll, .term";
+  const NOSEL = "a, button, input, textarea, select, pre, code, kbd, label, nav, .lp, .modal, .poll, .term";
 
   function enterCapture() {
     closeIntro(false);
@@ -855,7 +837,6 @@ open build/Loupe.app</code></pre>`;
     if (!intro.classList.contains("on")) return;
     intro.classList.remove("on");
     try { sessionStorage.setItem("loupe-intro", "1"); } catch {}
-    if (pulse) { const f = $(".fab"); f.classList.remove("pulse"); void f.offsetWidth; f.classList.add("pulse"); }
   }
   $("#intro-go").addEventListener("click", enterCapture);
   $("#intro-skip").addEventListener("click", () => closeIntro(true));
